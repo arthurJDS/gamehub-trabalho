@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do professor — GameHub</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .admin-wrap{width:min(100% - 32px,900px);margin:35px auto;flex:1}
+    .panel{background:#fff;border:1px solid #e7e7e9;border-radius:12px;padding:24px;margin-top:18px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1;min-width:220px}
+    .row button{width:auto;padding:0 20px;margin:0}
+    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+    th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #eee}
+    th{color:#666}.muted{color:#777;font-size:12px}.hidden{display:none}
+    .stats{font-size:26px;font-weight:800;margin:5px 0}
+    @media(max-width:520px){.panel{padding:16px}table{font-size:12px}}
+  </style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark">◩</span><span>GAMEHUB</span></div><span class="school-tag">PAINEL DO PROFESSOR</span></header>
+<main class="admin-wrap">
+  <h1>Painel de participação</h1>
+  <p class="subtitle">Acesso restrito ao responsável autorizado pelo projeto.</p>
+  <section class="panel" id="authPanel">
+    <h2>Entrar como administrador</h2>
+    <p class="muted">Informe o e-mail autorizado no banco de dados. Você receberá um link de acesso.</p>
+    <form id="authForm" class="row">
+      <input type="email" id="adminEmail" placeholder="E-mail autorizado" required>
+      <button class="primary" type="submit">Enviar link</button>
+    </form>
+    <p class="message" id="authMessage"></p>
+  </section>
+  <section class="panel hidden" id="dataPanel">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><div class="muted">Registros de participação</div><div class="stats" id="total">0</div></div>
+      <button class="secondary" id="refreshButton" type="button">Atualizar</button>
+      <button class="secondary" id="logoutButton" type="button">Sair</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>Apelido fictício</th><th>Data e horário</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <p class="muted">Cada linha representa um envio. Repetições são possíveis; apelidos não comprovam identidade única.</p>
+  </section>
+</main>
+<footer>Projeto escolar independente. Não coleta senhas de jogos.</footer>
+<script src="config.js"></script>
+<script>
+let client;
+const cfg = window.APP_CONFIG || {};
+const ready = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+  !cfg.SUPABASE_URL.startsWith("COLE_AQUI") &&
+  !cfg.SUPABASE_ANON_KEY.startsWith("COLE_AQUI") && window.supabase;
+const authPanel = document.getElementById("authPanel");
+const dataPanel = document.getElementById("dataPanel");
+const authMessage = document.getElementById("authMessage");
+
+if (ready) {
+  client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  client.auth.onAuthStateChange((_event, session) => {
+    if (session) { authPanel.classList.add("hidden"); dataPanel.classList.remove("hidden"); loadRows(); }
+    else { dataPanel.classList.add("hidden"); authPanel.classList.remove("hidden"); }
+  });
+} else {
+  authMessage.textContent = "Configure primeiro o arquivo config.js.";
+}
+document.getElementById("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!client) return;
+  const email = document.getElementById("adminEmail").value.trim();
+  const { error } = await client.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.href.split("?")[0] }
+  });
+  authMessage.textContent = error ? "Não foi possível enviar o link. Confira a configuração." : "Se o e-mail estiver autorizado, você receberá um link de acesso.";
+});
+async function loadRows() {
+  const { data, error } = await client.from("participations")
+    .select("nickname, created_at").order("created_at", {ascending:false}).limit(500);
+  if (error) { authMessage.textContent = "Não foi possível carregar os registros."; return; }
+  document.getElementById("total").textContent = data.length;
+  document.getElementById("rows").innerHTML = data.map(item => {
+    const date = new Date(item.created_at).toLocaleString("pt-BR");
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = item.nickname;
+    const td2 = document.createElement("td"); td2.textContent = date;
+    tr.append(td1, td2);
+    return tr.outerHTML;
+  }).join("");
+}
+document.getElementById("refreshButton").addEventListener("click", loadRows);
+document.getElementById("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f8">
+  <title>GameHub — Simulação escolar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">◩</span><span>GAMEHUB</span></div>
+    <span class="school-tag">PROJETO ESCOLAR • NÃO OFICIAL</span>
+  </header>
+
+  <main class="login-wrap">
+    <section class="login-card" id="loginCard">
+      <div class="game-mark" aria-hidden="true">◩</div>
+      <h1>Entrar</h1>
+      <p class="subtitle">Simulação escolar inspirada em interfaces de jogos.</p>
+
+      <div class="notice">
+        <strong>Importante:</strong> use somente um apelido fictício.
+        Não informe seu usuário, senha ou qualquer dado da sua conta Roblox.
+        Este site não é afiliado à Roblox.
+      </div>
+
+      <form id="participationForm">
+        <label for="nickname">Apelido fictício</label>
+        <input id="nickname" name="nickname" type="text" maxlength="20"
+          placeholder="Digite um apelido inventado" autocomplete="off" required>
+        <button class="primary" type="submit" id="enterButton">Entrar na demonstração</button>
+      </form>
+      <p class="fineprint">Ao continuar, você confirma que está usando um apelido fictício.</p>
+      <p class="message" id="message" role="status"></p>
+    </section>
+
+    <section class="login-card success-card hidden" id="successCard">
+      <div class="success-icon">✓</div>
+      <h1>Participação registrada!</h1>
+      <p id="welcomeText">Sua participação foi registrada.</p>
+      <p class="subtitle">Você já pode fechar esta página.</p>
+      <button class="secondary" id="backButton" type="button">Voltar à tela inicial</button>
+    </section>
+  </main>
+
+  <footer>Projeto escolar independente. Não solicite nem compartilhe senhas reais.</footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
